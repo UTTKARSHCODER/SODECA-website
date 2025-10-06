@@ -15,6 +15,8 @@
 
     <form action="/" method="post" id="college-form">
 
+        <input type="hidden" id="checkboxCount" name="checkbox_count" value="0">
+
         <!-- Selectable Forms Accordion -->
         <div class="accordion" id="formsAccordion">
 
@@ -105,6 +107,7 @@
 
         </div>
 
+
         <!-- Selection Summary and Action -->
         <div class="mt-4 p-4 summary-box">
 
@@ -120,6 +123,13 @@
             </div>
 
         </div>
+        <script>
+            const checkbox = document.querySelectorAll(".form-check-input");
+            const count = checkbox.length;
+
+            const checkboxCount = document.getElementById("checkboxCount");
+            if(checkboxCount) { checkboxCount.value = count; }
+        </script>
     </form>
 </div>
 

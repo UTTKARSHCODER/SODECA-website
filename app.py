@@ -694,6 +694,7 @@ def sodeca_forms():
         # Store the list and the starting point (index 0) in the session
         session['selected_forms'] = selected_forms
         session['current_form_index'] = 0
+        session['total_forms'] = len(selected_forms)
 
         # redirect to fill form
         return redirect("/verify_student_details")
@@ -760,7 +761,7 @@ def fill_form():
 
         selected_forms = session["selected_forms"]
         current_form_index = session["current_form_index"]
-
+        total_count = session["total_forms"]
         # If all forms are completed
         if current_form_index >= len(selected_forms):
 
@@ -774,7 +775,7 @@ def fill_form():
         # current_form_index is the key in dict "selected_forms" defined in the start
         current_form = selected_forms[current_form_index]
         form_to_show = FORM_DEFINITIONS[current_form]
-
+        percentage = (current_form_index + 1 / total_count) * 100
         if request.method == "POST":
 
             # Initialise dict for text and radio inputs
@@ -856,7 +857,8 @@ def fill_form():
                     else:
                         flash("Invalid file type. Allowed types are: pdf", "danger")
                         return redirect(request.url)
-
+                elif field_type == "hidden":
+                        checkbox_count = request.form.get('checkbox_count')
                 # Text and Radio inputs
                 else:
                     # Update form_inputs dict
@@ -917,10 +919,12 @@ def fill_form():
             session["current_form_index"] += 1
 
             # Form submission successful, show success page
-            return render_template("fill_form.html", success=True, form_to_show=form_to_show)
+            percentage = (current_form_index + 1 / total_count) * 100
+            return render_template("fill_form.html", success=True, form_to_show=form_to_show, count = current_form_index + 1 , progress_width = percentage, total = total_count)
 
         # Just show the form to be filled
-        return render_template("fill_form.html", success=False, form_to_show=form_to_show)
+        percentage = (current_form_index / total_count) * 100
+        return render_template("fill_form.html", success=False, form_to_show=form_to_show, count = current_form_index, progress_width = percentage, total = total_count)
 
     else:
 
